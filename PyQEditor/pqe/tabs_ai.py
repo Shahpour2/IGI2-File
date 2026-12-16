@@ -83,6 +83,11 @@ class AiTab(ttk.Frame):
         self.preview.pack(fill="both", expand=True, padx=16, pady=(2, 12))
         pan.add(right, weight=2)
 
+        # Keep the JSON preview synchronized with every form control.
+        for var in (self.var_count, self.var_type, self.var_model, self.var_weapon,
+                    self.var_graph, self.var_friendly, self.var_guard):
+            var.trace_add("write", self._on_form_change)
+
     # ------------------------------------------------------------- data
     def open_folder(self, path=None):
         if not path:
@@ -148,19 +153,31 @@ class AiTab(ttk.Frame):
         if w:
             self.app.remember_weapon(w)
 
+    def _on_form_change(self, *_args):
+        if not self.loading:
+            self._sync_preview()
+
     def _sync_preview(self):
+        try:
+            preview_text = self.build_json()
+        except ValueError as e:
+            preview_text = "Invalid input: %s" % e
         self.preview.delete("1.0", "end")
-        self.preview.insert("1.0", self.build_json())
+        self.preview.insert("1.0", preview_text)
 
     def build_json(self):
         try:
             count = int(self.var_count.get())
         except ValueError:
-            count = 1
+            raise ValueError("AI Count must be a whole number.")
+        if not 1 <= count <= 99:
+            raise ValueError("AI Count must be between 1 and 99.")
         try:
             graph = int(self.var_graph.get())
         except ValueError:
-            graph = 0
+            raise ValueError("Graph ID must be a whole number.")
+        if not 0 <= graph <= 99999:
+            raise ValueError("Graph ID must be between 0 and 99999.")
         obj = {
             "aiCount": count,
             "aiType": self.var_type.get(),
@@ -236,8 +253,13 @@ class AiTab(ttk.Frame):
             messagebox.showinfo("Save", "No enemy file selected.")
             return
         try:
+            payload = self.build_json()
+        except ValueError as e:
+            messagebox.showerror("Invalid AI data", str(e))
+            return
+        try:
             with open(self.current_path, "w", encoding="utf-8") as f:
-                f.write(self.build_json())
+                f.write(payload)
         except OSError as e:
             messagebox.showerror("Save", e)
             return
