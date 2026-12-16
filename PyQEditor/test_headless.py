@@ -103,6 +103,8 @@ def test_compiler_rejects_unsupported_if_forms():
     ]
     for source in cases:
         parsed = parse_source(source)
+        if parsed.fatal or len(parsed.stmts) != 1:
+            raise AssertionError("invalid regression-test fixture: %s" % source)
         try:
             compile_statements(parsed.stmts)
         except CompileError:
