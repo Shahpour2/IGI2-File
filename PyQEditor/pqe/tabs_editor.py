@@ -166,7 +166,8 @@ class EditorTab(ttk.Frame):
             return
         tab = self.tab_by_editor[ed]
         name = os.path.basename(path)
-        if ed.is_dirty() and not tab.text().endswith(" *"):
+        current_label = self.nb.tab(tab, "text")
+        if ed.is_dirty() and not current_label.endswith(" *"):
             self.nb.tab(tab, text=name + " *")
 
     def _on_tab_changed(self, event=None):
