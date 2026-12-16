@@ -1,0 +1,5 @@
+# No third-party dependencies are required.
+# tkinter ships with the standard Python installers.
+#   Debian/Ubuntu users:  sudo apt install python3-tk
+# Optional (only for drag & drop onto the window):
+#   pip install tkinterdnd2
