@@ -378,7 +378,13 @@ def compile_statements(statements):
         # emit manually
         stmt = stmts[0]
         cond = stmt.cond
+        if not (isinstance(cond, Binary) and cond.op == "=="):
+            raise CompileError("only 'x == y' conditions are supported in if()")
         left, right = cond.left, cond.right
+        if not (isinstance(left, Call) and not left.args):
+            raise CompileError("left side of '==' must be a no-argument call")
+        if stmt.elsebody:
+            raise CompileError("'else' branches are not supported by the experimental compiler")
         em2.push_str_main(left.name)
         em2.call_instr(0)
         em2.marker(0)
