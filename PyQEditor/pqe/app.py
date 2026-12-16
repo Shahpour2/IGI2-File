@@ -103,8 +103,8 @@ class App(tk.Tk):
 
     def _track_cursor(self, event):
         w = event.widget
-        if isinstance(w, tk.Text) and w.master in (self.editor_tab.editors.values()
-                                                   if self.editor_tab.editors else ()):
+        if isinstance(w, tk.Text) and any(
+                w is ed.text for ed in self.editor_tab.editors.values()):
             self.editor_tab._update_status()
 
     # ------------------------------------------------------ settings
