@@ -14,7 +14,9 @@ from pqe.app import App  # noqa: E402
 
 SHOTS = "/tmp/pyq_shots"
 os.makedirs(SHOTS, exist_ok=True)
-QEDITOR_ROOT = "/home/z/my-project/qeditor_extracted/QEditor"
+QEDITOR_ROOT = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QEDITOR_ROOT")
+if not QEDITOR_ROOT or not os.path.isdir(QEDITOR_ROOT):
+    raise SystemExit("Usage: python test_gui.py <QEditor_folder> (or set QEDITOR_ROOT)")
 
 
 def snap(app, name):
