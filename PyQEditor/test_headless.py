@@ -9,7 +9,7 @@ import io
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pqe import qsc
-from pqe.qvm import read_qvm, disassemble, QvmError, compile_statements
+from pqe.qvm import read_qvm, disassemble, QvmError, CompileError, compile_statements
 from pqe.qsc import parse_source
 
 QEDITOR = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QEDITOR_ROOT")
