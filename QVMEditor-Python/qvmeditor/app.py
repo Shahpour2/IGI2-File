@@ -597,16 +597,35 @@ class QVMEditorApp(tk.Tk):
                                    "Open or save the script first.", parent=self)
             return
         source = pathlib.Path(source_path)
-        out_path = source.with_suffix(".qvm")
-        if self.current_kind == "qvm" and out_path == pathlib.Path(source_path):
-            # editing the decompile of THIS qvm; compile back onto it, backup first
-            backup = out_path.with_suffix(".qvm.bak")
-            if out_path.exists() and not backup.exists():
-                try:
-                    backup.write_bytes(out_path.read_bytes())
-                    self.console_write("Backup created: %s" % backup)
-                except OSError:
-                    pass
+        is_experimental_igi2 = (
+            self.current_kind == "qvm"
+            and "(experimental)" in (self.editor.qvm_version_text or "")
+        )
+        if is_experimental_igi2:
+            # The compiler currently emits verified IGI 1 / v0.85 bytecode.
+            # Never overwrite an IGI 2 / v0.87 source file with that output.
+            out_path = source.with_name(source.stem + "_compiled_v085.qvm")
+            if out_path.exists() and not messagebox.askyesno(
+                    "Compile IGI 2 script",
+                    "The compiler currently writes v0.85 (IGI 1) files.\\n"
+                    "The original v0.87 file will be kept unchanged.\\n\\n"
+                    "Overwrite the separate output file %s?" % out_path.name,
+                    parent=self):
+                return
+            self.console_write(
+                "WARNING: IGI 2 v0.87 compilation is experimental; "
+                "writing v0.85 to a separate file. Original preserved.")
+        else:
+            out_path = source.with_suffix(".qvm")
+            if self.current_kind == "qvm" and out_path == pathlib.Path(source_path):
+                # Editing a v0.85 QVM: preserve the original before replacing it.
+                backup = out_path.with_suffix(".qvm.bak")
+                if out_path.exists() and not backup.exists():
+                    try:
+                        backup.write_bytes(out_path.read_bytes())
+                        self.console_write("Backup created: %s" % backup)
+                    except OSError:
+                        pass
         try:
             data = engine.compile_text(self.editor.get_text())
         except (QSCError, QVMError) as exc:
