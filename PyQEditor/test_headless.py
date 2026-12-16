@@ -12,7 +12,7 @@ from pqe import qsc
 from pqe.qvm import read_qvm, disassemble, QvmError, compile_statements
 from pqe.qsc import parse_source
 
-QEDITOR = sys.argv[1] if len(sys.argv) > 1 else "/home/z/my-project/qeditor_extracted/QEditor"
+QEDITOR = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QEDITOR_ROOT")
 
 
 def test_parser_on_corpus():
@@ -95,6 +95,22 @@ if(AIFunction_GetCurrentEventType() == AIEVENT_CREATE)
     return match
 
 
+def test_compiler_rejects_unsupported_if_forms():
+    # The single-if fast path must enforce the same restrictions as emit_if().
+    cases = [
+        'if(A == B) { Call(); } else { OtherCall(); }',
+        'if(A + B == C) { Call(); }',
+    ]
+    for source in cases:
+        parsed = parse_source(source)
+        try:
+            compile_statements(parsed.stmts)
+        except CompileError:
+            continue
+        raise AssertionError("compiler accepted unsupported if form: %s" % source)
+    print("unsupported if forms: correctly rejected")
+
+
 def test_bad_input():
     # unterminated string
     r = qsc.parse_source('Task_New("abc);')
@@ -118,6 +134,10 @@ def test_bad_input():
 
 
 if __name__ == "__main__":
+    if not QEDITOR or not os.path.isdir(QEDITOR):
+        print("Usage: python test_headless.py <QEditor_folder>")
+        print("Or set the QEDITOR_ROOT environment variable.")
+        sys.exit(2)
     print("=== parser corpus test ===")
     total, errs = test_parser_on_corpus()
     print()
@@ -126,6 +146,9 @@ if __name__ == "__main__":
     print()
     print("=== roundtrip test ===")
     rtok = test_roundtrip()
+    print()
+    print("=== compiler regression test ===")
+    test_compiler_rejects_unsupported_if_forms()
     print()
     print("=== bad input test ===")
     test_bad_input()
