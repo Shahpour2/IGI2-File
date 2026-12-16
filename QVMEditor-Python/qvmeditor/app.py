@@ -466,17 +466,22 @@ class QVMEditorApp(tk.Tk):
                 self.linked_qvm = None
                 self.editor.mark_saved(path, "qsc")
             elif suffix in (".txt", ".json", ".dat", ".mtp", ".spr", ".res"):
-                try:
-                    text = pathlib.Path(path).read_text(encoding="latin-1")
-                    self.current_kind = "text"
-                except (OSError, UnicodeDecodeError):
-                    text = self._hex_dump(path)
-                    self.current_kind = "text"
-                self.editor.set_text(text)
-                self.editor.qvm_version_text = ""
-                self.current_file = path
-                self.linked_qvm = None
-                self.editor.mark_saved(path, "text")
+                # Some shipped QVM scripts use the .dat extension. Detect the
+                # container signature before treating a .dat as plain text.
+                if suffix == ".dat" and pathlib.Path(path).read_bytes()[:4] == b"LOOP":
+                    self._open_qvm(path)
+                else:
+                    try:
+                        text = pathlib.Path(path).read_text(encoding="latin-1")
+                        self.current_kind = "text"
+                    except (OSError, UnicodeDecodeError):
+                        text = self._hex_dump(path)
+                        self.current_kind = "text"
+                    self.editor.set_text(text)
+                    self.editor.qvm_version_text = ""
+                    self.current_file = path
+                    self.linked_qvm = None
+                    self.editor.mark_saved(path, "text")
             else:
                 messagebox.showwarning(APP_TITLE,
                                        "File type is not a valid QVM(v5) type.",
