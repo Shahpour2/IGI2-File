@@ -3,7 +3,7 @@
 import json
 import os
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
+from tkinter import ttk, messagebox, filedialog, simpledialog
 
 from . import theme
 
@@ -176,7 +176,7 @@ class AiTab(ttk.Frame):
         if not self.folder:
             messagebox.showinfo("New Enemy", "Open the AIFiles folder first.")
             return
-        name = tk.simpledialog.askstring("New Enemy", "Enemy file name (without .json):", parent=self)
+        name = simpledialog.askstring("New Enemy", "Enemy file name (without .json):", parent=self)
         if not name:
             return
         name = "".join(c for c in name if c.isalnum() or c in "_- ").strip()
