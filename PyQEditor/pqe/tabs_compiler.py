@@ -222,8 +222,10 @@ class CompilerTab(ttk.Frame):
                 with open(out_path, "rb") as f_in, open(bak, "wb") as f_out:
                     f_out.write(f_in.read())
                 self._log("backup written: %s" % bak, "warn")
-            except OSError:
-                self._log("could not write backup file!", "warn")
+            except OSError as e:
+                self._log("COMPILE ABORTED: could not write backup file: %s" % e, "err")
+                self._log("Original output was not overwritten.", "warn")
+                return
         try:
             with open(out_path, "wb") as f:
                 f.write(image)
